@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Моя школа — Кабинет старосты 7-Б</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{background:#f0f3f7;color:#1f2937;font-size:13px;overflow-x:hidden}
+button,input,select{font-family:inherit;font-size:13px}
+.hidden{display:none!important}
+
+/* Экран входа */
+#loginScreen{min-height:100vh;background:#eef2f6;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-wrap{display:flex;gap:24px;max-width:860px;width:100%;flex-wrap:wrap}
+.login-card{background:#fff;border-radius:12px;padding:32px;flex:1;min-width:310px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.login-info{background:linear-gradient(135deg,#1d4ed8,#1e3a8a);color:#fff;border-radius:12px;padding:32px;flex:1;min-width:290px;display:flex;flex-direction:column;justify-content:space-between}
+.brand-row{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+.brand-badge{background:#1d4ed8;color:#fff;font-weight:700;padding:4px 10px;border-radius:6px;font-size:15px}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:600;margin-bottom:5px;color:#374151}
+.field input{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;outline:none}
+.field input:focus{border-color:#2563eb}
+.btn-primary{width:100%;background:#1d4ed8;color:#fff;border:none;padding:11px;border-radius:8px;font-weight:600;cursor:pointer}
+.btn-primary:hover{background:#1e40af}
+.err{color:#dc2626;font-size:12px;margin-top:8px}
+
+/* Верхняя шапка */
+.topbar{height:48px;background:#1a4789;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:50}
+.tb-left,.tb-right{display:flex;align-items:center;gap:14px}
+.logo-box{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+.logo-pill{background:#fff;color:#1a4789;padding:2px 7px;border-radius:4px;font-weight:800}
+.tb-nav span{opacity:.85;cursor:pointer;padding:4px 8px;border-radius:4px}
+.tb-nav span:hover{background:rgba(255,255,255,.15);opacity:1}
+.sync-badge{background:rgba(16,185,129,.2);border:1px solid rgba(16,185,129,.5);color:#a7f3d0;padding:3px 9px;border-radius:12px;font-size:11px}
+.user-chip{display:flex;align-items:center;gap:8px;cursor:pointer;background:rgba(255,255,255,.1);padding:4px 10px;border-radius:20px}
+.avatar{width:26px;height:26px;border-radius:50%;background:#ef4444;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px}
+.role-tag{background:#38bdf8;color:#0f172a;font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px}
+
+/* Макет */
+.app-body{display:flex;min-height:calc(100vh - 48px)}
+.sidebar{width:225px;background:#1e293b;color:#cbd5e1;display:flex;flex-direction:column;justify-content:space-between;flex-shrink:0}
+.sb-group{padding:12px 10px 4px;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;font-weight:700}
+.sb-item{padding:9px 14px;margin:2px 8px;border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:8px;color:#e2e8f0}
+.sb-item:hover{background:rgba(255,255,255,.08)}
+.sb-item.active{background:#2563eb;color:#fff;font-weight:600}
+.help-card{margin:12px;background:#273549;border-radius:10px;padding:12px;color:#fff}
+.help-btn{margin-top:8px;width:100%;background:#0ea5e9;border:none;color:#fff;padding:7px;border-radius:6px;font-weight:600;cursor:pointer}
+
+.main-area{flex:1;padding:18px;overflow-x:auto}
+.page-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.page-hdr h1{font-size:20px;font-weight:700;color:#111827}
+
+/* Рабочий стол */
+.desk-grid{display:grid;grid-template-columns:1fr 290px;gap:16px}
+@media(max-width:960px){.desk-grid{grid-template-columns:1fr}.sidebar{display:none}}
+.card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:14px}
+.card-title{font-weight:700;font-size:14px;margin-bottom:10px;color:#111827;display:flex;justify-content:space-between;align-items:center}
+.link-row{display:flex;gap:16px;flex-wrap:wrap}
+.blue-link{color:#2563eb;font-weight:600;cursor:pointer;text-decoration:none}
+.blue-link:hover{text-decoration:underline}
+.split-card{display:grid;grid-template-columns:180px 1fr;gap:16px}
+.class-tiles{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.c-tile{width:46px;height:40px;border-radius:8px;border:1px solid #e5e7eb;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer;background:#f9fafb}
+.c-tile.active{background:#2563eb;color:#fff;border-color:#2563eb}
+.subj-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid #f1f5f9;border-radius:8px;margin-bottom:8px;cursor:pointer}
+.subj-row:hover{background:#f8fafc;border-color:#cbd5e1}
+
+/* Правые виджеты */
+.school-box{display:flex;align-items:center;gap:10px;border:1px solid #e5e7eb;background:#fff;border-radius:10px;padding:12px;margin-bottom:12px}
+.school-ico{width:36px;height:36px;border-radius:8px;background:#fef3c7;color:#d97706;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.clock-box{background:linear-gradient(135deg,#e0f2fe,#bae6fd);border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.clock-time{font-size:24px;font-weight:800;color:#0f172a}
+.clock-date{font-size:12px;color:#334155;margin-top:2px}
+.week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:10px}
+.day-pill{padding:6px 2px;border-radius:8px;font-size:11px}
+.day-pill.today{background:#2563eb;color:#fff;font-weight:700}
+
+/* Журнал */
+.journal-layout{display:grid;grid-template-columns:1fr 310px;gap:14px}
+@media(max-width:1050px){.journal-layout{grid-template-columns:1fr}}
+.tbl-wrap{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow-x:auto;min-height:calc(100vh - 140px);display:flex;flex-direction:column}
+table{width:100%;border-collapse:collapse;flex:1}
+th,td{border:1px solid #e2e8f0;padding:6px 8px;text-align:center;height:32px}
+th{background:#f8fafc;font-weight:600;color:#334155;font-size:12px}
+td.fio{text-align:left;white-space:nowrap;font-weight:500;min-width:230px}
+td.cell-btn{cursor:pointer;font-weight:700;min-width:36px;transition:background .1s}
+td.cell-btn:hover{background:#eff6ff}
+.v-5{color:#15803d}.v-4{color:#1d4ed8}.v-3{color:#b45309}.v-2,.v-Н{color:#dc2626}.v-О{color:#d97706}.v-plus{color:#059669}
+
+/* Строгое НЕЦВЕТНОЕ всплывающее окно оценок */
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;z-index:100}
+.picker-box{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:16px;width:270px;box-shadow:0 10px 25px rgba(0,0,0,.15)}
+.picker-hdr{font-weight:700;font-size:13px;margin-bottom:4px;color:#0f172a}
+.picker-sub{font-size:11px;color:#64748b;margin-bottom:12px}
+.picker-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pick-btn{background:#fff;color:#111827;border:1px solid #cbd5e1;border-radius:6px;padding:9px 0;font-weight:600;cursor:pointer;text-align:center}
+.pick-btn:hover{background:#f1f5f9;border-color:#64748b}
+.pick-btn.clear{grid-column:span 3;margin-top:4px;color:#475569;font-weight:500}
+
+.btn-sm{padding:6px 12px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-weight:600}
+.btn-sm:hover{background:#f8fafc}
+.btn-blue{background:#2563eb;color:#fff;border-color:#2563eb}
+.btn-blue:hover{background:#1d4ed8}
+.log-item{border-bottom:1px solid #f1f5f9;padding:8px 0;font-size:12px}
+.badge-pts{font-weight:700;padding:1px 6px;border-radius:4px;background:#f1f5f9;color:#0f172a}
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН ВХОДА -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="brand-row">
+        <span class="brand-badge">моя школа</span>
+        <span style="font-weight:700;color:#475569">Кабинет старосты</span>
+      </div>
+      <h2 style="margin-bottom:16px;font-size:19px">Вход в систему</h2>
+      <div class="field"><label>Логин</label><input id="inpLogin" placeholder="Например: zykov_admin"></div>
+      <div class="field"><label>Пароль</label><input id="inpPass" type="password" placeholder="Введите пароль"></div>
+      <button class="btn-primary" id="btnLogin">Войти</button>
+      <div id="loginErr" class="err"></div>
+      <div style="margin-top:14px;font-size:11px;color:#64748b">Администратор: <b>zykov_admin</b> / <b>7B2026</b></div>
+    </div>
+    <div class="login-info">
+      <div>
+        <div style="font-size:12px;opacity:.85;margin-bottom:6px">ФГИС «Моя школа» • Электронный журнал</div>
+        <h3 style="font-size:20px;margin-bottom:12px">Единое рабочее пространство 7-Б класса</h3>
+        <p style="font-size:13px;line-height:1.5;opacity:.9">Учёт посещаемости, поведения, дежурств и оперативного рейтинга учеников в реальном времени для старосты и помощников.</p>
+      </div>
+      <div style="font-size:12px;opacity:.8">МАОУ «СОШ №2» • МАОУ «СОШ №3»</div>
+    </div>
+  </div>
+</div>
+
+<!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
+<div id="appScreen" class="hidden">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="logo-box"><span class="logo-pill">моя</span> школа</div>
+      <div class="tb-nav">
+        <span data-tab="desk">Рабочий стол</span>
+        <span data-tab="journal">Журнал 7-Б</span>
+        <span data-tab="rating">Рейтинг</span>
+      </div>
+    </div>
+    <div class="tb-right">
+      <select id="schoolSelect" style="padding:4px 8px;border-radius:6px;border:none;font-weight:600">
+        <option value="sosh2">МАОУ «СОШ №2»</option>
+        <option value="sosh3">МАОУ «СОШ №3»</option>
+      </select>
+      <span id="syncStatus" class="sync-badge">Онлайн • Firebase</span>
+      <div class="user-chip" id="btnLogout" title="Нажмите, чтобы выйти">
+        <div class="avatar" id="userAvatar">ЗР</div>
+        <span id="userName">Зыков Ратибор</span>
+        <span class="role-tag" id="userRole">СТАРОСТА</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <div class="sidebar">
+      <div>
+        <div class="sb-group">Мои инструменты</div>
+        <div class="sb-item active" data-tab="desk">🏠 Рабочий стол</div>
+        <div class="sb-item" data-tab="journal">📓 Журнал 7-Б класса</div>
+        <div class="sb-item" data-tab="rating">🏆 Живой рейтинг</div>
+        <div class="sb-group">Учебный процесс</div>
+        <div class="sb-item" data-tab="schedule">📅 Расписание уроков</div>
+        <div class="sb-item hidden" id="navAdmin" data-tab="admin">👥 Управление доступом</div>
+      </div>
+      <div class="help-card">
+        <div style="font-weight:700;font-size:13px">Нужна помощь?</div>
+        <div style="font-size:11px;opacity:.8;margin-top:2px">Кл. рук.: Швецова М.Г.</div>
+        <button class="help-btn" id="btnExport">📥 Скачать Excel (.csv)</button>
+      </div>
+    </div>
+
+    <div class="main-area">
+      <!-- ВКЛАДКА: РАБОЧИЙ СТОЛ -->
+      <div id="tab-desk">
+        <div class="page-hdr">
+          <h1>Рабочий стол</h1>
+          <button class="btn-sm" data-tab="journal">Открыть журнал 7-Б →</button>
+        </div>
+        <div class="desk-grid">
+          <div>
+            <div class="card">
+              <div class="card-title">Классное руководство (Швецова М.Г.)</div>
+              <div class="link-row">
+                <span class="blue-link" data-tab="journal">Журналы классов</span>
+                <span class="blue-link" data-tab="journal">Список учеников (24)</span>
+                <span class="blue-link" data-tab="rating">Журнал пропусков и рейтинга</span>
+              </div>
+            </div>
+
+            <div class="card split-card">
+              <div>
+                <div style="font-weight:700;margin-bottom:6px">Мои классы</div>
+                <div class="class-tiles">
+                  <div class="c-tile active">7-Б</div>
+                  <div class="c-tile">7-А</div>
+                  <div class="c-tile">7-В</div>
+                  <div class="c-tile">8-А</div>
+                </div>
+              </div>
+              <div>
+                <div style="font-weight:700;margin-bottom:8px">Журналы 7-Б класса</div>
+                <div class="subj-row" data-tab="journal"><span>📘 Поведение и посещаемость</span><span class="blue-link">открыть →</span></div>
+                <div class="subj-row" data-tab="journal"><span>📗 Дежурство и активность</span><span class="blue-link">открыть →</span></div>
+                <div class="subj-row" data-tab="rating"><span>📙 Сводный рейтинг класса</span><span class="blue-link">открыть →</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Оперативная сводка 7-Б класса</div>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center">
+                <div style="background:#f8fafc;padding:10px;border-radius:8px"><div style="font-size:18px;font-weight:800">24</div><div style="font-size:11px;color:#64748b">Учеников</div></div>
+                <div style="background:#f8fafc;padding:10px;border-radius:8px"><div id="statN" style="font-size:18px;font-weight:800;color:#dc2626">0</div><div style="font-size:11px;color:#64748b">Пропусков (Н)</div></div>
+                <div style="background:#f8fafc;padding:10px;border-radius:8px"><div id="statO" style="font-size:18px;font-weight:800;color:#d97706">0</div><div style="font-size:11px;color:#64748b">Опозданий (О)</div></div>
+                <div style="background:#f8fafc;padding:10px;border-radius:8px"><div id="statAvg" style="font-size:18px;font-weight:800;color:#2563eb">100</div><div style="font-size:11px;color:#64748b">Средний рейтинг</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="school-box">
+              <div class="school-ico">🏫</div>
+              <div>
+                <div id="widgetSchool" style="font-weight:700">МАОУ «СОШ №2»</div>
+                <div id="widgetRole" style="font-size:12px;color:#64748b">Староста • 7-Б класс</div>
+              </div>
+            </div>
+
+            <div class="clock-box">
+              <div>
+                <div class="clock-time" id="liveTime">12:00</div>
+                <div class="clock-date" id="liveDate">Пятница, 27 ноября</div>
+              </div>
+              <div style="font-size:34px">🐱</div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Календарь недели</div>
+              <div class="week-strip" id="weekStrip"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА: ЖУРНАЛ -->
+      <div id="tab-journal" class="hidden">
+        <div class="page-hdr">
+          <h1>Журнал 7-Б класса</h1>
+          <div style="display:flex;gap:8px">
+            <input id="searchFio" placeholder="Поиск ученика..." style="padding:6px 10px;border:1px solid #cbd5e1;border-radius:6px">
+            <button class="btn-sm btn-blue" id="btnAddDay">+ Добавить день</button>
+          </div>
+        </div>
+        <div class="journal-layout">
+          <div class="tbl-wrap">
+            <table id="journalTable"></table>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="card-title">Запись: похвала / дежурство / замечание</div>
+            <div class="field"><label>Ученик</label><select id="selStudent" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px"></select></div>
+            <div class="field"><label>Тип события</label>
+              <select id="selType" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px">
+                <option value="5">Похвала (+5)</option>
+                <option value="3">Дежурство (+3)</option>
+                <option value="3">Помощь классу (+3)</option>
+                <option value="-10">Замечание (-10)</option>
+                <option value="-20">Грубое нарушение (-20)</option>
+              </select>
+            </div>
+            <div class="field"><label>Предмет / комментарий</label><input id="inpNote" placeholder="Например: Физика, дежурство"></div>
+            <button class="btn-primary" id="btnAddEvent">Добавить запись</button>
+            <div style="font-weight:700;margin:14px 0 6px;font-size:12px;color:#475569">Последние записи:</div>
+            <div id="eventsList" style="max-height:340px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА: РЕЙТИНГ -->
+      <div id="tab-rating" class="hidden">
+        <div class="page-hdr"><h1>Живой рейтинг 7-Б класса</h1></div>
+        <div class="tbl-wrap">
+          <table id="ratingTable"></table>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА: РАСПИСАНИЕ -->
+      <div id="tab-schedule" class="hidden">
+        <div class="page-hdr"><h1>Расписание уроков 7-Б</h1></div>
+        <div class="card">
+          <table>
+            <thead><tr><th>№</th><th>Время</th><th>Понедельник</th><th>Вторник</th><th>Среда</th><th>Четверг</th><th>Пятница</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>08:30–09:10</td><td>Разговоры о важном</td><td>Алгебра</td><td>Русский язык</td><td>Геометрия</td><td>Физика</td></tr>
+              <tr><td>2</td><td>09:25–10:05</td><td>Русский язык</td><td>История</td><td>Литература</td><td>Физика</td><td>Алгебра</td></tr>
+              <tr><td>3</td><td>10:25–11:05</td><td>Алгебра</td><td>Биология</td><td>География</td><td>Русский язык</td><td>Английский язык</td></tr>
+              <tr><td>4</td><td>11:25–12:05</td><td>Литература</td><td>Английский язык</td><td>Физкультура</td><td>Информатика</td><td>История</td></tr>
+              <tr><td>5</td><td>12:20–13:00</td><td>Физкультура</td><td>География</td><td>Биология</td><td>Обществознание</td><td>Труд (технология)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА: АДМИНКА -->
+      <div id="tab-admin" class="hidden">
+        <div class="page-hdr"><h1>Управление доступом сотрудников</h1></div>
+        <div class="journal-layout">
+          <div class="card">
+            <div class="card-title">Добавить нового сотрудника</div>
+            <div class="field"><label>ФИО сотрудника</label><input id="newUName" placeholder="Иванов Иван Иванович"></div>
+            <div class="field"><label>Логин</label><input id="newULogin" placeholder="ivanov"></div>
+            <div class="field"><label>Пароль</label><input id="newUPass" placeholder="12345"></div>
+            <button class="btn-primary" id="btnCreateUser">Создать аккаунт</button>
+          </div>
+          <div class="card">
+            <div class="card-title">Активные аккаунты</div>
+            <div id="usersList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- НЕЦВЕТНОЕ ВСПЛЫВАЮЩЕЕ ОКНО ВЫБОРА ОЦЕНОК -->
+<div id="gradeModal" class="modal-bg hidden">
+  <div class="picker-box">
+    <div class="picker-hdr" id="pickTitle">Выбор отметки</div>
+    <div class="picker-sub" id="pickSub">Нажмите на нужное значение</div>
+    <div class="picker-grid">
+      <button class="pick-btn" data-val="5">5</button>
+      <button class="pick-btn" data-val="4">4</button>
+      <button class="pick-btn" data-val="3">3</button>
+      <button class="pick-btn" data-val="2">2</button>
+      <button class="pick-btn" data-val="+">+</button>
+      <button class="pick-btn" data-val="Н">Н</button>
+      <button class="pick-btn" data-val="О">О</button>
+      <button class="pick-btn" data-val="У">У</button>
+      <button class="pick-btn" data-val="Б">Б</button>
+      <button class="pick-btn clear" data-val="">Очистить ячейку</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_URL = "https://myschool-871fe-default-rtdb.firebaseio.com";
+
+const STUDENTS = [
+  "Бастраков Никита Максимович",
+  "Булашевская Анастасия Александровна",
+  "Глиюн Полина Денисовна",
+  "Заморникова Мария Сергеевна",
+  "Зыков Ратибор Вячеславович",
+  "Иванов Арсений Дмитриевич",
+  "Калинин Кирилл Андреевич",
+  "Корнильев Дмитрий Алексеевич",
+  "Кузнецова Софья Павловна",
+  "Лягоцкая Таисия Евгеньевна",
+  "Митюков Сергей Владимирович",
+  "Моторина Анастасия Олеговна",
+  "Новиков Максим Игоревич",
+  "Орлова Дарья Викторовна",
+  "Петров Егор Сергеевич",
+  "Романова Виктория Андреевна",
+  "Рябов Иван Сергеевич",
+  "Савельев Артём Николаевич",
+  "Смирнова Анна Олеговна",
+  "Сыпко Анастасия Михайловна",
+  "Тарасов Глеб Романович",
+  "Фёдорова Ксения Денисовна",
+  "Худобородова Елизавета Алексеевна",
+  "Шлегель Екатерина Александровна"
+];
+
+const DEFAULT_USERS = {
+  zykov_admin: { name: "Зыков Ратибор Вячеславович", role: "СТАРОСТА", pass: "7B2026", admin: true },
+  motorina: { name: "Моторина Анастасия Олеговна", role: "СОТРУДНИК", pass: "12345", admin: false },
+  ryabov: { name: "Рябов Иван Сергеевич", role: "СОТРУДНИК", pass: "12345", admin: false }
+};
+
+let currentUser = null;
+let currentSchool = "sosh2";
+let users = JSON.parse(localStorage.getItem("ms_users") || "null") || DEFAULT_USERS;
+let state = {
+  days: ["25.11", "26.11", "27.11", "28.11", "30.11"],
+  marks: {},
+  events: []
+};
+let activeCell = null;
+
+function initClock() {
+  const upd = () => {
+    const now = new Date();
+    document.getElementById("liveTime").textContent = now.toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"});
+    document.getElementById("liveDate").textContent = now.toLocaleDateString("ru-RU", {weekday:"long", day:"numeric", month:"long"});
+  };
+  upd();
+  setInterval(upd, 15000);
+  const ws = document.getElementById("weekStrip");
+  const names = ["ПН","BT","СР","ЧТ","ПТ","СБ","ВС"];
+  const d = new Date();
+  const curDay = (d.getDay() + 6) % 7;
+  ws.innerHTML = names.map((n, i) => {
+    const dt = new Date(d);
+    dt.setDate(d.getDate() - curDay + i);
+    return `<div class="day-pill ${i===curDay?'today':''}"><div>${n}</div><div style="margin-top:2px">${dt.getDate()}</div></div>`;
+  }).join("");
+}
+
+async function loadSchoolData() {
+  const localKey = "ms_data_" + currentSchool;
+  const saved = localStorage.getItem(localKey);
+  if (saved) state = JSON.parse(saved);
+  else state = { days: ["25.11", "26.11", "27.11", "28.11", "30.11"], marks: {}, events: [] };
+  renderAll();
+  try {
+    const r = await fetch(`${DB_URL}/schools/${currentSchool}.json`);
+    if (r.ok) {
+      const data = await r.json();
+      if (data) {
+        state = { days: data.days || state.days, marks: data.marks || {}, events: data.events || [] };
+        localStorage.setItem(localKey, JSON.stringify(state));
+        renderAll();
+      }
+      document.getElementById("syncStatus").textContent = "Онлайн • Firebase";
+    }
+  } catch (e) {
+    document.getElementById("syncStatus").textContent = "Локальный режим";
+  }
+}
+
+async function saveSchoolData() {
+  localStorage.setItem("ms_data_" + currentSchool, JSON.stringify(state));
+  renderAll();
+  try {
+    await fetch(`${DB_URL}/schools/${currentSchool}.json`, {
+      method: "PUT",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(state)
+    });
+  } catch (e) {}
+}
+
+function calcRating(idx) {
+  let pts = 100;
+  const row = state.marks[idx] || {};
+  Object.values(row).forEach(v => {
+    if (v === "5") pts += 2;
+    else if (v === "4") pts += 1;
+    else if (v === "3") pts -= 3;
+    else if (v === "2") pts -= 8;
+    else if (v === "Н") pts -= 1;
+    else if (v === "О") pts -= 2;
+  });
+  (state.events || []).forEach(ev => {
+    if (ev.student === STUDENTS[idx]) pts += Number(ev.pts || 0);
+  });
+  return pts;
+}
+
+function renderAll() {
+  const q = (document.getElementById("searchFio").value || "").toLowerCase();
+  const tbl = document.getElementById("journalTable");
+  let head = `<thead><tr><th style="width:36px">№</th><th>ФИО ученика</th>`;
+  state.days.forEach(d => head += `<th>${d}</th>`);
+  head += `<th>Рейтинг</th></tr></thead><tbody>`;
+
+  let nCnt = 0, oCnt = 0, sumPts = 0;
+  STUDENTS.forEach((name, idx) => {
+    const row = state.marks[idx] || {};
+    Object.values(row).forEach(v => { if (v === "Н") nCnt++; if (v === "О") oCnt++; });
+    const pts = calcRating(idx);
+    sumPts += pts;
+    if (q && !name.toLowerCase().includes(q)) return;
+    head += `<tr><td>${idx+1}</td><td class="fio">${name}</td>`;
+    state.days.forEach((d, dIdx) => {
+      const val = row[dIdx] || "";
+      const cls = val === "+" ? "v-plus" : (val ? "v-" + val : "");
+      head += `<td class="cell-btn ${cls}" data-s="${idx}" data-d="${dIdx}">${val}</td>`;
+    });
+    head += `<td style="font-weight:700">${pts}</td></tr>`;
+  });
+  head += `</tbody>`;
+  tbl.innerHTML = head;
+
+  document.getElementById("statN").textContent = nCnt;
+  document.getElementById("statO").textContent = oCnt;
+  document.getElementById("statAvg").textContent = Math.round(sumPts / STUDENTS.length);
+
+  // Рейтинг
+  const ranked = STUDENTS.map((name, idx) => ({ name, idx, pts: calcRating(idx) }))
+    .sort((a, b) => b.pts - a.pts);
+  let rHtml = `<thead><tr><th style="width:60px">Место</th><th>ФИО ученика</th><th style="width:120px">Балл рейтинга</th></tr></thead><tbody>`;
+  ranked.forEach((item, pos) => {
+    rHtml += `<tr><td style="font-weight:700">${pos+1}</td><td class="fio">${item.name}</td><td style="font-weight:800;color:#1d4ed8">${item.pts}</td></tr>`;
+  });
+  document.getElementById("ratingTable").innerHTML = rHtml + `</tbody>`;
+
+  // События
+  const evBox = document.getElementById("eventsList");
+  evBox.innerHTML = (state.events || []).slice().reverse().map((ev, i) => `
+    <div class="log-item">
+      <div style="display:flex;justify-content:space-between">
+        <b>${ev.student}</b>
+        <span class="badge-pts">${ev.pts > 0 ? "+"+ev.pts : ev.pts}</span>
+      </div>
+      <div style="color:#475569;margin-top:2px">${ev.label}${ev.note ? " — " + ev.note : ""}</div>
+      <div style="font-size:10px;color:#94a3b8;margin-top:2px">Автор: ${ev.author}</div>
+    </div>
+  `).join("") || `<div style="color:#94a3b8;font-size:12px">Записей пока нет</div>`;
+
+  // Список пользователей для админа
+  if (currentUser && currentUser.admin) {
+    document.getElementById("usersList").innerHTML = Object.entries(users).map(([login, u]) => `
+      <div class="log-item" style="display:flex;justify-content:space-between;align-items:center">
+        <div><b>${u.name}</b> (${u.role})<div style="font-size:11px;color:#64748b">Логин: ${login} | Пароль: ${u.pass}</div></div>
+        ${login !== "zykov_admin" ? `<button class="btn-sm" data-deluser="${login}">Удалить</button>` : ""}
+      </div>
+    `).join("");
+  }
+}
+
+function switchTab(tab) {
+  ["desk","journal","rating","schedule","admin"].forEach(t => {
+    document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+  });
+  document.querySelectorAll(".sb-item").forEach(el => {
+    el.classList.toggle("active", el.dataset.tab === tab);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initClock();
+  const sel = document.getElementById("selStudent");
+  sel.innerHTML = STUDENTS.map(s => `<option value="${s}">${s}</option>`).join("");
+
+  document.getElementById("btnLogin").addEventListener("click", () => {
+    const l = document.getElementById("inpLogin").value.trim();
+    const p = document.getElementById("inpPass").value.trim();
+    if (users[l] && users[l].pass === p) {
+      currentUser = { login: l, ...users[l] };
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+      document.getElementById("userName").textContent = currentUser.name;
+      document.getElementById("userRole").textContent = currentUser.role;
+      document.getElementById("userAvatar").textContent = currentUser.name.split(" ").slice(0,2).map(w=>w[0]).join("");
+      document.getElementById("widgetRole").textContent = `${currentUser.role} • 7-Б класс`;
+      document.getElementById("navAdmin").classList.toggle("hidden", !currentUser.admin);
+      loadSchoolData();
+    } else {
+      document.getElementById("loginErr").textContent = "Неверный логин или пароль";
+    }
+  });
+
+  document.getElementById("btnLogout").addEventListener("click", () => {
+    currentUser = null;
+    document.getElementById("appScreen").classList.add("hidden");
+    document.getElementById("loginScreen").classList.remove("hidden");
+  });
+
+  document.body.addEventListener("click", e => {
+    const tabEl = e.target.closest("[data-tab]");
+    if (tabEl) switchTab(tabEl.dataset.tab);
+
+    const cell = e.target.closest(".cell-btn");
+    if (cell) {
+      activeCell = { s: cell.dataset.s, d: cell.dataset.d };
+      document.getElementById("pickTitle").textContent = STUDENTS[activeCell.s];
+      document.getElementById("pickSub").textContent = "Дата: " + state.days[activeCell.d];
+      document.getElementById("gradeModal").classList.remove("hidden");
+    }
+
+    const pick = e.target.closest(".pick-btn");
+    if (pick && activeCell) {
+      if (!state.marks[activeCell.s]) state.marks[activeCell.s] = {};
+      state.marks[activeCell.s][activeCell.d] = pick.dataset.val;
+      document.getElementById("gradeModal").classList.add("hidden");
+      saveSchoolData();
+    }
+
+    if (e.target.id === "gradeModal") {
+      document.getElementById("gradeModal").classList.add("hidden");
+    }
+
+    const delU = e.target.closest("[data-deluser]");
+    if (delU) {
+      delete users[delU.dataset.deluser];
+      localStorage.setItem("ms_users", JSON.stringify(users));
+      renderAll();
+    }
+  });
+
+  document.getElementById("schoolSelect").addEventListener("change", e => {
+    currentSchool = e.target.value;
+    document.getElementById("widgetSchool").textContent = currentSchool === "sosh2" ? "МАОУ «СОШ №2»" : "МАОУ «СОШ №3»";
+    loadSchoolData();
+  });
+
+  document.getElementById("searchFio").addEventListener("input", renderAll);
+
+  document.getElementById("btnAddDay").addEventListener("click", () => {
+    const dt = prompt("Введите дату нового учебного дня (например: 01.12):", new Date().toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit"}));
+    if (dt && dt.trim()) {
+      state.days.push(dt.trim());
+      saveSchoolData();
+    }
+  });
+
+  document.getElementById("btnAddEvent").addEventListener("click", () => {
+    const selEl = document.getElementById("selType");
+    state.events.push({
+      student: document.getElementById("selStudent").value,
+      pts: Number(selEl.value),
+      label: selEl.options[selEl.selectedIndex].text,
+      note: document.getElementById("inpNote").value.trim(),
+      author: currentUser ? currentUser.name : "Староста"
+    });
+    document.getElementById("inpNote").value = "";
+    saveSchoolData();
+  });
+
+  document.getElementById("btnCreateUser").addEventListener("click", () => {
+    const name = document.getElementById("newUName").value.trim();
+    const login = document.getElementById("newULogin").value.trim();
+    const pass = document.getElementById("newUPass").value.trim();
+    if (!name || !login || !pass) return alert("Заполните все поля");
+    users[login] = { name, role: "СОТРУДНИК", pass, admin: false };
+    localStorage.setItem("ms_users", JSON.stringify(users));
+    document.getElementById("newUName").value = "";
+    document.getElementById("newULogin").value = "";
+    document.getElementById("newUPass").value = "";
+    renderAll();
+  });
+
+  document.getElementById("btnExport").addEventListener("click", () => {
+    const NL = String.fromCharCode(10);
+    let csv = "\uFEFF№;ФИО;" + state.days.join(";") + ";Рейтинг" + NL;
+    STUDENTS.forEach((s, i) => {
+      const r = state.marks[i] || {};
+      csv += `${i+1};${s};` + state.days.map((_, d) => r[d] || "").join(";") + `;${calcRating(i)}` + NL;
+    });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8;"}));
+    a.download = `Журнал_7Б_${currentSchool}.csv`;
+    a.click();
+  });
+
+  setInterval(() => { if (currentUser) loadSchoolData(); }, 5000);
+});
+</script>
+</body>
+</html>
